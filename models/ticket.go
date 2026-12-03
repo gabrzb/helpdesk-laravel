@@ -26,3 +26,19 @@ type Ticket struct {
 	Agent    *User     `json:"agent,omitzero" model:"belongs_to"`
 	Comments []Comment `json:"comments,omitzero" model:"has_many"`
 }
+
+// StatusAfterReply diz para onde o ticket vai quando alguém responde.
+// Atendente responde → aguarda o cliente. Cliente responde → volta a ficar aberto,
+// exceto se já estiver escalado, que só sai desse estado com resposta do atendente.
+func StatusAfterReply(current TicketStatus, byAgent bool) TicketStatus {
+	switch {
+	case current == StatusClosed:
+		return StatusClosed
+	case byAgent:
+		return StatusWaitingCustomer
+	case current == StatusEscalated:
+		return StatusEscalated
+	default:
+		return StatusOpen
+	}
+}
