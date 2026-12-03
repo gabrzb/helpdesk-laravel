@@ -9,6 +9,9 @@ import (
 	"go.laravel.com/routing"
 	"go.laravel.com/web"
 
+	"app/handlers/assignments"
+	"app/handlers/closures"
+	"app/handlers/comments"
 	"app/handlers/dashboard"
 	"app/handlers/registrations"
 	"app/handlers/sessions"
@@ -31,7 +34,12 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Post("/logout", sessions.Destroy).Name("logout")
 
 		route.Get("/tickets", tickets.Index).Name("dashboard")
+		route.Get("/tickets/create", tickets.Create).Name("tickets.create")
+		route.Post("/tickets", tickets.Store).Middleware(middleware.ThrottlePerMinute(10))
 		route.Get("/tickets/{ticket}", tickets.Show).Name("tickets.show")
+		route.Post("/tickets/{ticket}/comments", comments.Store).Middleware(middleware.ThrottlePerMinute(20))
+		route.Post("/tickets/{ticket}/assignment", assignments.Store)
+		route.Post("/tickets/{ticket}/closure", closures.Store)
 
 		route.Get("/agent", dashboard.Show).Name("agent.dashboard")
 	})
