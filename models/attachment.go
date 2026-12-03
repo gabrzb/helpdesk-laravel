@@ -2,6 +2,11 @@ package models
 
 import "time"
 
+// Tipos aceitos em anexos, checados pelo conteúdo do arquivo e não pelo nome.
+var AttachmentTypes = []string{"pdf", "png", "jpg", "gif", "webp", "txt"}
+
+const AttachmentMaxKB = 5120
+
 type Attachment struct {
 	ID           int64     `json:"id"`
 	CommentID    int64     `json:"comment_id"`

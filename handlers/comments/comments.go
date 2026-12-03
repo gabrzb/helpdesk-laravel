@@ -13,12 +13,14 @@ import (
 )
 
 type NewComment struct {
-	Body string `json:"body"`
+	Body        string        `json:"body"`
+	Attachments []*web.Upload `json:"attachments"`
 }
 
 func (f *NewComment) Rules() validation.Rules {
 	return validation.For(f,
 		rule.Field(&f.Body, rule.Required, rule.Max(10000)),
+		rule.Field(&f.Attachments, rule.Max(5), rule.Each(rule.Mimes(models.AttachmentTypes...), rule.Max(models.AttachmentMaxKB))),
 	)
 }
 
@@ -37,7 +39,7 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	comment, err := actions.Reply(r, &ticket, models.CurrentUser(r), form.Body)
+	comment, err := actions.Reply(r, &ticket, models.CurrentUser(r), form.Body, form.Attachments)
 	if err != nil {
 		return web.Fail(err)
 	}

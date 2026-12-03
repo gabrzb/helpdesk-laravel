@@ -10,6 +10,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/handlers/assignments"
+	"app/handlers/attachments"
 	"app/handlers/closures"
 	"app/handlers/comments"
 	"app/handlers/dashboard"
@@ -40,6 +41,8 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Post("/tickets/{ticket}/comments", comments.Store).Middleware(middleware.ThrottlePerMinute(20))
 		route.Post("/tickets/{ticket}/assignment", assignments.Store)
 		route.Post("/tickets/{ticket}/closure", closures.Store)
+
+		route.Get("/attachments/{attachment}", attachments.Show).Name("attachments.show")
 
 		route.Get("/agent", dashboard.Show).Name("agent.dashboard")
 	})
