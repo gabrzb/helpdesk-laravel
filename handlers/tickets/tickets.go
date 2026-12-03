@@ -14,14 +14,16 @@ import (
 )
 
 type NewTicket struct {
-	Subject string `json:"subject"`
-	Body    string `json:"body"`
+	Subject     string        `json:"subject"`
+	Body        string        `json:"body"`
+	Attachments []*web.Upload `json:"attachments"`
 }
 
 func (f *NewTicket) Rules() validation.Rules {
 	return validation.For(f,
 		rule.Field(&f.Subject, rule.Required, rule.Max(255)),
 		rule.Field(&f.Body, rule.Required, rule.Max(10000)),
+		rule.Field(&f.Attachments, rule.Max(5), rule.Each(rule.Mimes(models.AttachmentTypes...), rule.Max(models.AttachmentMaxKB))),
 	)
 }
 
@@ -64,7 +66,7 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	ticket, err := actions.OpenTicket(r, models.CurrentUser(r), form.Subject, form.Body)
+	ticket, err := actions.OpenTicket(r, models.CurrentUser(r), form.Subject, form.Body, form.Attachments)
 	if err != nil {
 		return web.Fail(err)
 	}

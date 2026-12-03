@@ -7,12 +7,14 @@ import (
 	"go.laravel.com/date"
 	"go.laravel.com/db"
 	"go.laravel.com/model"
+	"go.laravel.com/storage"
+	"go.laravel.com/web"
 
 	"app/models"
 )
 
 // OpenTicket cria o ticket e a primeira mensagem na mesma transação.
-func OpenTicket(ctx context.Context, customer *models.User, subject, body string) (models.Ticket, error) {
+func OpenTicket(ctx context.Context, customer *models.User, subject, body string, files []*web.Upload) (models.Ticket, error) {
 	ticket := models.Ticket{
 		CustomerID:        customer.ID,
 		Subject:           subject,
@@ -30,14 +32,14 @@ func OpenTicket(ctx context.Context, customer *models.User, subject, body string
 			return fmt.Errorf("criar primeira mensagem do ticket %d: %w", ticket.ID, err)
 		}
 
-		return nil
+		return attach(ctx, comment.ID, files)
 	})
 
 	return ticket, err
 }
 
 // Reply registra a resposta e move o status do ticket. O primeiro atendente que responde assume o ticket.
-func Reply(ctx context.Context, ticket *models.Ticket, author *models.User, body string) (models.Comment, error) {
+func Reply(ctx context.Context, ticket *models.Ticket, author *models.User, body string, files []*web.Upload) (models.Comment, error) {
 	comment := models.Comment{TicketID: ticket.ID, UserID: author.ID, Body: body}
 
 	values := db.Values{"status": models.StatusAfterReply(ticket.Status, author.IsAgent())}
@@ -51,6 +53,10 @@ func Reply(ctx context.Context, ticket *models.Ticket, author *models.User, body
 	err := db.Transaction(ctx, func(ctx context.Context) error {
 		if err := model.Create(ctx, &comment); err != nil {
 			return fmt.Errorf("criar resposta no ticket %d: %w", ticket.ID, err)
+		}
+
+		if err := attach(ctx, comment.ID, files); err != nil {
+			return err
 		}
 
 		if err := model.Update(ctx, ticket, values); err != nil {
@@ -69,4 +75,28 @@ func AssignTicket(ctx context.Context, ticket *models.Ticket, agent *models.User
 
 func CloseTicket(ctx context.Context, ticket *models.Ticket) error {
 	return model.Update(ctx, ticket, db.Values{"status": models.StatusClosed, "closed_at": date.Now(ctx)})
+}
+
+// attach guarda os arquivos no disco privado com nome gerado pelo servidor.
+// shortcut: se a transação falhar depois do Store, o arquivo fica órfão no disco; limpar com um job se virar problema.
+func attach(ctx context.Context, commentID int64, files []*web.Upload) error {
+	for _, file := range files {
+		path, err := file.Store(ctx, storage.Use("local"), "attachments")
+		if err != nil {
+			return fmt.Errorf("guardar anexo: %w", err)
+		}
+
+		attachment := models.Attachment{
+			CommentID:    commentID,
+			Path:         path,
+			OriginalName: file.Name,
+			Mime:         file.ContentType(),
+			Size:         file.Size,
+		}
+		if err := model.Create(ctx, &attachment); err != nil {
+			return fmt.Errorf("registrar anexo: %w", err)
+		}
+	}
+
+	return nil
 }
