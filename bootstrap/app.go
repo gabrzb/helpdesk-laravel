@@ -15,6 +15,7 @@ import (
 	"app/database/seeders"
 	"app/jobs"
 	"app/listeners"
+	"app/mails"
 	"app/models"
 	"app/resources"
 	"app/routes"
@@ -23,6 +24,13 @@ import (
 
 func Options() laravel.Options {
 	return laravel.Options{
+		Register: func(app *laravel.Registrar) error {
+			app.Mailer("smtp", mails.SMTP{
+				Addr: app.Env().String("MAIL_HOST", "127.0.0.1") + ":" + app.Env().String("MAIL_PORT", "1025"),
+			})
+
+			return nil
+		},
 		Routes: laravel.Routes{
 			Web:      routes.Web,
 			API:      routes.API,

@@ -1,0 +1,15 @@
+{{template "mail::layout" .}}
+
+{{define "content"}}
+<h1>Olá, {{.CustomerName}}</h1>
+<p>{{.AgentName}} respondeu ao seu chamado <strong>#{{.TicketID}} · {{.Subject}}</strong>:</p>
+
+{{template "mail::panel" (render "reply" .)}}
+
+{{template "mail::button" (dict
+    "Label" "Ver o chamado"
+    "URL" (route "tickets.show" "ticket" .TicketID)
+)}}
+{{end}}
+
+{{define "reply"}}{{.Body}}{{end}}

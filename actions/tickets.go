@@ -6,10 +6,12 @@ import (
 
 	"go.laravel.com/date"
 	"go.laravel.com/db"
+	"go.laravel.com/mail"
 	"go.laravel.com/model"
 	"go.laravel.com/storage"
 	"go.laravel.com/web"
 
+	"app/mails"
 	"app/models"
 )
 
@@ -63,10 +65,30 @@ func Reply(ctx context.Context, ticket *models.Ticket, author *models.User, body
 			return fmt.Errorf("atualizar ticket %d: %w", ticket.ID, err)
 		}
 
+		if author.IsAgent() {
+			return notifyCustomer(ctx, ticket, author, body)
+		}
+
 		return nil
 	})
 
 	return comment, err
+}
+
+// O e-mail entra na fila com o ctx da transação, então só sai se o commit acontecer.
+func notifyCustomer(ctx context.Context, ticket *models.Ticket, agent *models.User, body string) error {
+	customer, err := model.Find[models.User](ctx, ticket.CustomerID)
+	if err != nil {
+		return fmt.Errorf("carregar cliente do ticket %d: %w", ticket.ID, err)
+	}
+
+	return mail.To(customer).Queue(ctx, mails.TicketReplied{
+		TicketID:     ticket.ID,
+		Subject:      ticket.Subject,
+		CustomerName: customer.Name,
+		AgentName:    agent.Name,
+		Body:         body,
+	})
 }
 
 func AssignTicket(ctx context.Context, ticket *models.Ticket, agent *models.User) error {
