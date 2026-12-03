@@ -4,11 +4,26 @@ import (
 	"go.laravel.com/auth"
 	"go.laravel.com/inertia"
 	"go.laravel.com/model"
+	"go.laravel.com/validation"
+	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
 
+	"app/actions"
 	"app/models"
 	"app/policies"
 )
+
+type NewTicket struct {
+	Subject string `json:"subject"`
+	Body    string `json:"body"`
+}
+
+func (f *NewTicket) Rules() validation.Rules {
+	return validation.For(f,
+		rule.Field(&f.Subject, rule.Required, rule.Max(255)),
+		rule.Field(&f.Body, rule.Required, rule.Max(10000)),
+	)
+}
 
 // shortcut: lista limitada a 100 tickets, sem paginação; paginar quando um cliente passar disso.
 func Index(r *web.Request) *web.Response {
@@ -29,6 +44,36 @@ func Index(r *web.Request) *web.Response {
 	}
 
 	return inertia.Render("Tickets/Index", inertia.Props{"tickets": tickets})
+}
+
+func Create(r *web.Request) *web.Response {
+	if err := auth.Authorize(r, policies.CreateTicket()); err != nil {
+		return web.Fail(err)
+	}
+
+	return inertia.Render("Tickets/Create")
+}
+
+func Store(r *web.Request) *web.Response {
+	if err := auth.Authorize(r, policies.CreateTicket()); err != nil {
+		return web.Fail(err)
+	}
+
+	form, err := r.Validate[NewTicket]()
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	ticket, err := actions.OpenTicket(r, models.CurrentUser(r), form.Subject, form.Body)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	if r.ExpectsJSON() {
+		return web.Created(ticket)
+	}
+
+	return web.RedirectRoute("tickets.show", "ticket", ticket.ID)
 }
 
 func Show(r *web.Request) *web.Response {
