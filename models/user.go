@@ -12,10 +12,22 @@ type User struct {
 	Name            string     `json:"name"`
 	Email           string     `json:"email"`
 	EmailVerifiedAt *time.Time `json:"email_verified_at"`
+	Role            Role       `json:"role" db:",default"`
 	Password        string     `json:"-"`
 	RememberToken   *string    `json:"-"`
 	CreatedAt       time.Time  `json:"created_at"`
 	UpdatedAt       time.Time  `json:"updated_at"`
+}
+
+type Role string
+
+const (
+	RoleCustomer Role = "customer"
+	RoleAgent    Role = "agent"
+)
+
+func (u *User) IsAgent() bool {
+	return u.Role == RoleAgent
 }
 
 func CurrentUser(ctx context.Context) *User {
