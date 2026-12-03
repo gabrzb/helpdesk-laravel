@@ -15,6 +15,7 @@ type User struct {
 	Role            Role       `json:"role" db:",default"`
 	Password        string     `json:"-"`
 	RememberToken   *string    `json:"-"`
+	APIToken        *string    `json:"-" db:"api_token"`
 	CreatedAt       time.Time  `json:"created_at"`
 	UpdatedAt       time.Time  `json:"updated_at"`
 }
