@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"go.laravel.com/auth"
+	"go.laravel.com/mail"
 )
 
 type User struct {
@@ -29,6 +30,10 @@ const (
 
 func (u *User) IsAgent() bool {
 	return u.Role == RoleAgent
+}
+
+func (u User) MailAddress() mail.Address {
+	return mail.Addr(u.Email, u.Name)
 }
 
 func CurrentUser(ctx context.Context) *User {
