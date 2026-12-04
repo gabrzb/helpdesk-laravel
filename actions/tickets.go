@@ -11,10 +11,12 @@ import (
 	"go.laravel.com/model"
 	"go.laravel.com/storage"
 	"go.laravel.com/web"
+	"go.laravel.com/workflow"
 
 	"app/events"
 	"app/mails"
 	"app/models"
+	"app/workflows"
 )
 
 // OpenTicket cria o ticket e a primeira mensagem na mesma transação.
@@ -37,6 +39,10 @@ func OpenTicket(ctx context.Context, customer *models.User, subject, body string
 		}
 
 		if err := attach(ctx, comment.ID, files); err != nil {
+			return err
+		}
+
+		if err := startEscalationClock(ctx, &ticket); err != nil {
 			return err
 		}
 
@@ -73,6 +79,12 @@ func Reply(ctx context.Context, ticket *models.Ticket, author *models.User, body
 
 		if author.IsAgent() {
 			if err := notifyCustomer(ctx, ticket, author, body); err != nil {
+				return err
+			}
+		}
+
+		if ticket.Status == models.StatusOpen {
+			if err := startEscalationClock(ctx, ticket); err != nil {
 				return err
 			}
 		}
@@ -144,4 +156,14 @@ func attach(ctx context.Context, commentID int64, files []*web.Upload) error {
 	}
 
 	return nil
+}
+
+// Uma execução por mensagem do cliente: a chave inclui o horário da mensagem.
+// shortcut: fechar o ticket não cancela a execução; ela acorda, vê o ticket fechado e não faz nada. Guardar o RunID se o volume de execuções órfãs incomodar.
+func startEscalationClock(ctx context.Context, ticket *models.Ticket) error {
+	key := fmt.Sprintf("ticket-escalation:%d:%d", ticket.ID, ticket.LastCustomerMsgAt.UnixMicro())
+
+	_, err := workflow.StartOnce(ctx, key, workflows.TicketEscalation{TicketID: ticket.ID})
+
+	return err
 }
