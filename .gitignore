@@ -10,3 +10,6 @@
 /app.exe
 /storage/framework/air*
 /app.exe~
+
+# Documentos de planejamento, fora do versionamento
+/docs/
