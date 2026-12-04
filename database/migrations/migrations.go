@@ -11,4 +11,5 @@ var All = []db.Migration{
 	{Name: "2026_12_03_234953_create_comments_table", Run: createCommentsTable},
 	{Name: "2026_12_03_234957_create_attachments_table", Run: createAttachmentsTable},
 	{Name: "2026_12_03_235132_add_api_token_to_users_table", Run: addAPITokenToUsersTable},
+	{Name: "2026_12_04_000123_create_workflow_tables", Run: createWorkflowTables},
 }
