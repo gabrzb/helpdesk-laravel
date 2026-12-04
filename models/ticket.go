@@ -42,3 +42,11 @@ func StatusAfterReply(current TicketStatus, byAgent bool) TicketStatus {
 		return StatusOpen
 	}
 }
+
+// EscalationWindow é quanto um ticket aberto pode ficar sem resposta do atendente.
+const EscalationWindow = 24 * time.Hour
+
+// ShouldEscalate: ticket aberto cuja última mensagem do cliente passou da janela sem resposta do atendente.
+func ShouldEscalate(t Ticket, now time.Time) bool {
+	return t.Status == StatusOpen && !now.Before(t.LastCustomerMsgAt.Add(EscalationWindow))
+}
