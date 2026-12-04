@@ -53,11 +53,15 @@ func database(ctx context.Context) error {
 	for _, s := range samples {
 		msgAt := now.Add(-s.age)
 		_, err := factories.Ticket.For("customer", customer).
-			Has("comments", 1, factories.Comment.For("user", customer).State(func(_ *factory.Faker, c *models.Comment) { c.Body = s.body })).
+			Has("comments", 1, factories.Comment.For("user", customer).State(func(_ *factory.Faker, c *models.Comment) {
+				c.Body = s.body
+				c.CreatedAt, c.UpdatedAt = msgAt, msgAt
+			})).
 			Create(ctx, func(t *models.Ticket) {
 				t.Subject = s.subject
 				t.Status = s.status
 				t.LastCustomerMsgAt = msgAt
+				t.CreatedAt, t.UpdatedAt = msgAt, msgAt
 			})
 		if err != nil {
 			return err
