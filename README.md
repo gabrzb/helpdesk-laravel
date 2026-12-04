@@ -1,6 +1,6 @@
 # Helpdesk
 
-Mini helpdesk de TI em tempo real: o funcionário abre chamados, a TI responde, e um chamado sem resposta em 24 h é escalado sozinho. Feito com Laravel for Go, Inertia + React + TypeScript, Tailwind, Postgres, Reverb e workflows duráveis.
+Mini helpdesk de TI em tempo real: o funcionário abre chamados, a TI responde, e um chamado sem resposta em 24 h é escalado sozinho. Feito com Laravel for Go, Inertia + React + TypeScript, Tailwind, Postgres, Reverb e workflows duráveis. Esse projeto tem como objetivo testar o Laravel for Go, que permite rodar aplicações Laravel em Go, com suporte a workers e filas.
 
 ## Rodar tudo com Docker
 
@@ -10,8 +10,8 @@ docker compose up -d --build    # migrate roda antes do app
 docker compose run --rm migrate db:seed --force   # dados de demonstração (opcional)
 ```
 
-- App: http://localhost:8000 (`agent@example.com` / `customer@example.com`, senha `password`)
-- E-mails: http://localhost:8025 (Mailpit). Para trocar as portas, mude `MAILPIT_UI_PORT` (interface) e `MAIL_PORT` (SMTP, só no dev) no `.env`
+- App: <http://localhost:8000> (`agent@example.com` / `customer@example.com`, senha `password`)
+- E-mails: <http://localhost:8025> (Mailpit). Para trocar as portas, mude `MAILPIT_UI_PORT` (interface) e `MAIL_PORT` (SMTP, só no dev) no `.env`
 
 Serviços: `app` (`./app serve`), `worker` (`./app queue:work`), `reverb` (`./app reverb:start`), `migrate` (uma vez por subida), `db` e `mailpit`. Os anexos ficam no volume `storage`.
 
