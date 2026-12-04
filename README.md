@@ -1,6 +1,6 @@
 # Helpdesk
 
-Mini helpdesk de TI em tempo real: o funcionário abre chamados, a TI responde, e um chamado sem resposta em 24 h é escalado sozinho. Feito com Laravel for Go, Inertia + React + TypeScript, Tailwind, Postgres, Reverb e workflows duráveis. Esse projeto tem como objetivo testar o Laravel for Go, que permite rodar aplicações Laravel em Go, com suporte a workers e filas.
+Mini helpdesk de TI em tempo real: o funcionário abre chamados, a TI responde, e um chamado sem resposta em 24 h é escalado sozinho. Feito com Laravel for Go, Inertia + React + TypeScript, Tailwind, Postgres, Reverb e workflows duráveis. Esse projeto tem como objetivo testar o Laravel Go e observar suas capacidades e comportamento.
 
 ## Rodar tudo com Docker
 
