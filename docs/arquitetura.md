@@ -97,7 +97,7 @@ sequenceDiagram
     H->>H: auth.Authorize(CommentOnTicket)
     H->>H: r.Validate[NewComment]
     H->>A: actions.Reply(r, ...)
-    A->>DB: BEGIN; INSERT comment, attachments; UPDATE ticket; COMMIT
+    A->>DB: BEGIN → INSERT comment e attachments → UPDATE ticket → COMMIT
     A-->>A: após commit: e-mail na fila, evento de broadcast
     H-->>B: 303 → /tickets/42
 ```
