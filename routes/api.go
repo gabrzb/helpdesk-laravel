@@ -22,9 +22,9 @@ func API(route *routing.Router, cfg *config.Config) {
 
 	route.Middleware(auth.Via(apitokens.User), auth.Authenticate{}).Group(func(route *routing.Router) {
 		route.Get("/tickets", tickets.Index)
-		route.Post("/tickets", tickets.Store).Middleware(middleware.ThrottlePerMinute(10))
+		route.Post("/tickets", tickets.Store).Middleware(middleware.ThrottlePerMinute(10)).Limits(uploadLimits)
 		route.Get("/tickets/{ticket}", tickets.Show)
-		route.Post("/tickets/{ticket}/comments", comments.Store).Middleware(middleware.ThrottlePerMinute(20))
+		route.Post("/tickets/{ticket}/comments", comments.Store).Middleware(middleware.ThrottlePerMinute(20)).Limits(uploadLimits)
 		route.Post("/tickets/{ticket}/assignment", assignments.Store)
 		route.Post("/tickets/{ticket}/closure", closures.Store)
 		route.Get("/attachments/{attachment}", attachments.Show)

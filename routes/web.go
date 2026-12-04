@@ -17,7 +17,10 @@ import (
 	"app/handlers/registrations"
 	"app/handlers/sessions"
 	"app/handlers/tickets"
+	"app/models"
 )
+
+var uploadLimits = web.Limits{Uploads: models.AttachmentUploadLimit}
 
 func Web(route *routing.Router, cfg *config.Config) {
 	route.Get("/", func(*web.Request) *web.Response {
@@ -36,9 +39,9 @@ func Web(route *routing.Router, cfg *config.Config) {
 
 		route.Get("/tickets", tickets.Index).Name("dashboard")
 		route.Get("/tickets/create", tickets.Create).Name("tickets.create")
-		route.Post("/tickets", tickets.Store).Middleware(middleware.ThrottlePerMinute(10))
+		route.Post("/tickets", tickets.Store).Middleware(middleware.ThrottlePerMinute(10)).Limits(uploadLimits)
 		route.Get("/tickets/{ticket}", tickets.Show).Name("tickets.show")
-		route.Post("/tickets/{ticket}/comments", comments.Store).Middleware(middleware.ThrottlePerMinute(20))
+		route.Post("/tickets/{ticket}/comments", comments.Store).Middleware(middleware.ThrottlePerMinute(20)).Limits(uploadLimits)
 		route.Post("/tickets/{ticket}/assignment", assignments.Store)
 		route.Post("/tickets/{ticket}/closure", closures.Store)
 
