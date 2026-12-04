@@ -14,6 +14,7 @@ services:
             retries: 20
     mailpit:
         image: axllent/mailpit:v1.27
-        ports: ['1025:1025', '8025:8025']
+        # MAIL_PORT (SMTP) e MAILPIT_UI_PORT (web) vêm do .env.
+        ports: ['${MAIL_PORT:-1025}:1025', '${MAILPIT_UI_PORT:-8025}:8025']
 volumes:
     db-data:

@@ -11,7 +11,7 @@ docker compose run --rm migrate db:seed --force   # dados de demonstração (opc
 ```
 
 - App: http://localhost:8000 (`agent@example.com` / `customer@example.com`, senha `password`)
-- E-mails: http://localhost:8025 (Mailpit)
+- E-mails: http://localhost:8025 (Mailpit). Para trocar as portas, mude `MAILPIT_UI_PORT` (interface) e `MAIL_PORT` (SMTP, só no dev) no `.env`
 
 Serviços: `app` (`./app serve`), `worker` (`./app queue:work`), `reverb` (`./app reverb:start`), `migrate` (uma vez por subida), `db` e `mailpit`. Os anexos ficam no volume `storage`.
 

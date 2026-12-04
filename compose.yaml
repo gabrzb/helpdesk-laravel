@@ -46,7 +46,7 @@ services:
     mailpit:
         image: axllent/mailpit:v1.27
         restart: unless-stopped
-        ports: ['8025:8025']
+        ports: ['${MAILPIT_UI_PORT:-8025}:8025']
 
     # Passo único por deploy; o app só sobe depois que ele termina bem.
     migrate:
