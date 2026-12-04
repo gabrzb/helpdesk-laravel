@@ -19,6 +19,14 @@ interface Props {
 export function Wristband({ band, waited }: Props) {
     const fill = band.elapsed === null ? 0 : Math.round(band.elapsed * 100);
     const style = { '--fill': `${fill}%` } as CSSProperties;
+    if (band.elapsed !== null) {
+        const mix = (from: string, to: string) => `color-mix(in oklab, var(${from}), var(${to}) ${fill}%)`;
+        Object.assign(style, {
+            backgroundColor: mix('--color-band-yellow', '--color-band-orange'),
+            '--band-fill': mix('--color-band-yellow-fill', '--color-band-orange-fill'),
+            color: mix('--color-band-yellow-ink', '--color-band-orange-ink'),
+        });
+    }
 
     return (
         <span

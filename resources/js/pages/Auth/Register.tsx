@@ -24,6 +24,7 @@ export default function Register() {
                                 required
                                 autoFocus
                                 aria-invalid={!!errors.name}
+                                aria-describedby={errors.name ? 'name-error' : undefined}
                                 className={inputClass}
                             />
                         </Field>
@@ -35,6 +36,7 @@ export default function Register() {
                                 autoComplete="email"
                                 required
                                 aria-invalid={!!errors.email}
+                                aria-describedby={errors.email ? 'email-error' : undefined}
                                 className={inputClass}
                             />
                         </Field>
@@ -46,6 +48,7 @@ export default function Register() {
                                 autoComplete="new-password"
                                 required
                                 aria-invalid={!!errors.password}
+                                aria-describedby={errors.password ? 'password-error' : undefined}
                                 className={inputClass}
                             />
                         </Field>

@@ -36,6 +36,7 @@ export default function Create() {
                                     required
                                     autoFocus
                                     aria-invalid={!!errors.subject}
+                                    aria-describedby={errors.subject ? 'subject-error' : undefined}
                                     className={inputClass}
                                 />
                             </Field>
@@ -51,6 +52,7 @@ export default function Create() {
                                     rows={7}
                                     required
                                     aria-invalid={!!errors.body}
+                                    aria-describedby={errors.body ? 'body-error' : undefined}
                                     className={`${inputClass} resize-y leading-relaxed`}
                                 />
                             </Field>

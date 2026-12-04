@@ -16,10 +16,10 @@ export default function AppLayout({ title, children }: Props) {
 
     const nav = isAgent
         ? [
-              { href: '/agent', label: 'Fila' },
-              { href: '/tickets', label: 'Todos os chamados' },
+              { href: '/agent', label: 'Fila', match: /^\/(agent|tickets\/\d+)/ },
+              { href: '/tickets', label: 'Todos os chamados', match: /^\/tickets\/?(\?|$)/ },
           ]
-        : [{ href: '/tickets', label: 'Meus chamados' }];
+        : [{ href: '/tickets', label: 'Meus chamados', match: /^\/tickets/ }];
 
     return (
         <>
@@ -49,7 +49,7 @@ export default function AppLayout({ title, children }: Props) {
                         className="order-last -mx-3 flex w-full items-center gap-1 overflow-x-auto sm:order-none sm:mx-0 sm:w-auto"
                     >
                         {nav.map((item) => {
-                            const active = url === item.href || url.startsWith(item.href + '?');
+                            const active = item.match.test(url);
                             return (
                                 <Link
                                     key={item.href}

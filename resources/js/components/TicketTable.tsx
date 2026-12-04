@@ -110,7 +110,7 @@ export function TicketTable({ tickets, viewer, now, empty, caption }: Props) {
                                         <td className="px-3 py-2.5 whitespace-nowrap">{ticket.customer?.name}</td>
                                     )}
                                     <td className="px-3 py-2.5 whitespace-nowrap">
-                                        {ticket.agent?.name ?? <span className="text-ink-soft">Ninguém ainda</span>}
+                                        {ticket.agent?.name ?? <Unassigned ticket={ticket} />}
                                     </td>
                                     <td className="py-2.5 pr-4 pl-3 text-right whitespace-nowrap text-ink-soft">
                                         {ago(ticket.updated_at, now)}
@@ -127,4 +127,12 @@ export function TicketTable({ tickets, viewer, now, empty, caption }: Props) {
 
 function showWait(ticket: Ticket): boolean {
     return ticket.status === 'open' || ticket.status === 'escalated';
+}
+
+function Unassigned({ ticket }: { ticket: Ticket }) {
+    return ticket.status === 'escalated' ? (
+        <span className="font-bold text-band-red-ink">Sem atendente</span>
+    ) : (
+        <span className="text-ink-soft">Ninguém ainda</span>
+    );
 }

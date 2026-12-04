@@ -79,7 +79,12 @@ export default function Show({ ticket, can }: Props) {
                                         </p>
                                     )}
                                     <div className="flex flex-wrap items-start justify-between gap-3">
-                                        <AttachmentInput id="attachments" errors={errors} />
+                                        {/* Remonta após cada resposta para limpar a lista de arquivos escolhidos. */}
+                                        <AttachmentInput
+                                            key={ticket.comments?.length}
+                                            id="attachments"
+                                            errors={errors}
+                                        />
                                         <button type="submit" disabled={processing} className={buttonClass.primary}>
                                             {processing ? 'Enviando…' : 'Enviar resposta'}
                                         </button>
@@ -125,7 +130,7 @@ export default function Show({ ticket, can }: Props) {
                                     method="post"
                                     as="button"
                                     preserveScroll
-                                    className={buttonClass.danger}
+                                    className={buttonClass.secondary}
                                 >
                                     <Icon name="check" /> Fechar chamado
                                 </Link>

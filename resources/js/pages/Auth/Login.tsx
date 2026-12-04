@@ -29,6 +29,7 @@ export default function Login() {
                                 autoComplete="current-password"
                                 required
                                 aria-invalid={!!errors.password}
+                                aria-describedby={errors.password ? 'password-error' : undefined}
                                 className={inputClass}
                             />
                         </Field>
