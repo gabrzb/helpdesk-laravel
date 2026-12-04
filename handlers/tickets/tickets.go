@@ -9,6 +9,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/actions"
+	"app/events"
 	"app/models"
 	"app/policies"
 )
@@ -97,8 +98,8 @@ func Show(r *web.Request) *web.Response {
 	}
 
 	return inertia.Render("Tickets/Show", inertia.Props{
-		"ticket": ticket,
-		"can":    abilities(r, &ticket),
+		"ticket": inertia.Always(ticket).LiveOn(events.TicketChannel(ticket.ID), events.TicketUpdated{}),
+		"can":    inertia.Always(abilities(r, &ticket)).LiveOn(events.TicketChannel(ticket.ID), events.TicketUpdated{}),
 	})
 }
 

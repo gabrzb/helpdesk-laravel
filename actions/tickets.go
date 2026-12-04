@@ -6,11 +6,13 @@ import (
 
 	"go.laravel.com/date"
 	"go.laravel.com/db"
+	"go.laravel.com/event"
 	"go.laravel.com/mail"
 	"go.laravel.com/model"
 	"go.laravel.com/storage"
 	"go.laravel.com/web"
 
+	"app/events"
 	"app/mails"
 	"app/models"
 )
@@ -34,7 +36,11 @@ func OpenTicket(ctx context.Context, customer *models.User, subject, body string
 			return fmt.Errorf("criar primeira mensagem do ticket %d: %w", ticket.ID, err)
 		}
 
-		return attach(ctx, comment.ID, files)
+		if err := attach(ctx, comment.ID, files); err != nil {
+			return err
+		}
+
+		return broadcastUpdate(ctx, &ticket)
 	})
 
 	return ticket, err
@@ -66,10 +72,12 @@ func Reply(ctx context.Context, ticket *models.Ticket, author *models.User, body
 		}
 
 		if author.IsAgent() {
-			return notifyCustomer(ctx, ticket, author, body)
+			if err := notifyCustomer(ctx, ticket, author, body); err != nil {
+				return err
+			}
 		}
 
-		return nil
+		return broadcastUpdate(ctx, ticket)
 	})
 
 	return comment, err
@@ -92,11 +100,26 @@ func notifyCustomer(ctx context.Context, ticket *models.Ticket, agent *models.Us
 }
 
 func AssignTicket(ctx context.Context, ticket *models.Ticket, agent *models.User) error {
-	return model.Update(ctx, ticket, db.Values{"agent_id": agent.ID})
+	return updateAndBroadcast(ctx, ticket, db.Values{"agent_id": agent.ID})
 }
 
 func CloseTicket(ctx context.Context, ticket *models.Ticket) error {
-	return model.Update(ctx, ticket, db.Values{"status": models.StatusClosed, "closed_at": date.Now(ctx)})
+	return updateAndBroadcast(ctx, ticket, db.Values{"status": models.StatusClosed, "closed_at": date.Now(ctx)})
+}
+
+func updateAndBroadcast(ctx context.Context, ticket *models.Ticket, values db.Values) error {
+	return db.Transaction(ctx, func(ctx context.Context) error {
+		if err := model.Update(ctx, ticket, values); err != nil {
+			return fmt.Errorf("atualizar ticket %d: %w", ticket.ID, err)
+		}
+
+		return broadcastUpdate(ctx, ticket)
+	})
+}
+
+// Disparado com o ctx da transação, o broadcast só sai depois do commit.
+func broadcastUpdate(ctx context.Context, ticket *models.Ticket) error {
+	return event.Dispatch(ctx, events.TicketUpdated{TicketID: ticket.ID, Status: ticket.Status})
 }
 
 // attach guarda os arquivos no disco privado com nome gerado pelo servidor.
