@@ -19,8 +19,17 @@ type NewComment struct {
 
 func (f *NewComment) Rules() validation.Rules {
 	return validation.For(f,
-		rule.Field(&f.Body, rule.Required, rule.Max(10000)),
-		rule.Field(&f.Attachments, rule.Max(5), rule.Each(rule.Mimes(models.AttachmentTypes...), rule.Max(models.AttachmentMaxKB))),
+		rule.Field(&f.Body,
+			rule.Required.Message("Escreva a resposta antes de enviar."),
+			rule.Max(10000).Message("A resposta pode ter no máximo :max caracteres."),
+		),
+		rule.Field(&f.Attachments,
+			rule.Max(5).Message("Envie no máximo 5 arquivos por mensagem."),
+			rule.Each(
+				rule.Mimes(models.AttachmentTypes...).Message("O arquivo :position não é PDF, imagem ou TXT."),
+				rule.Max(models.AttachmentMaxKB).Message("O arquivo :position passa de 5 MB."),
+			),
+		),
 	)
 }
 

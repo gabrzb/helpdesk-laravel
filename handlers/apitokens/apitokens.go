@@ -21,8 +21,11 @@ type Credentials struct {
 
 func (f *Credentials) Rules() validation.Rules {
 	return validation.For(f,
-		rule.Field(&f.Email, rule.Required, rule.Email),
-		rule.Field(&f.Password, rule.Required),
+		rule.Field(&f.Email,
+			rule.Required.Message("Informe seu e-mail."),
+			rule.Email.Message("Informe um e-mail válido."),
+		),
+		rule.Field(&f.Password, rule.Required.Message("Informe sua senha.")),
 	)
 }
 
@@ -50,7 +53,7 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	if user == nil {
-		return web.Invalid("email", "These credentials do not match our records.")
+		return web.Invalid("email", "E-mail ou senha incorretos.")
 	}
 
 	raw := make([]byte, 32)

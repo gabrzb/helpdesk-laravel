@@ -22,9 +22,21 @@ type NewTicket struct {
 
 func (f *NewTicket) Rules() validation.Rules {
 	return validation.For(f,
-		rule.Field(&f.Subject, rule.Required, rule.Max(255)),
-		rule.Field(&f.Body, rule.Required, rule.Max(10000)),
-		rule.Field(&f.Attachments, rule.Max(5), rule.Each(rule.Mimes(models.AttachmentTypes...), rule.Max(models.AttachmentMaxKB))),
+		rule.Field(&f.Subject,
+			rule.Required.Message("Escreva um assunto para o chamado."),
+			rule.Max(255).Message("O assunto pode ter no máximo :max caracteres."),
+		),
+		rule.Field(&f.Body,
+			rule.Required.Message("Conte o que aconteceu."),
+			rule.Max(10000).Message("A descrição pode ter no máximo :max caracteres."),
+		),
+		rule.Field(&f.Attachments,
+			rule.Max(5).Message("Envie no máximo 5 arquivos por mensagem."),
+			rule.Each(
+				rule.Mimes(models.AttachmentTypes...).Message("O arquivo :position não é PDF, imagem ou TXT."),
+				rule.Max(models.AttachmentMaxKB).Message("O arquivo :position passa de 5 MB."),
+			),
+		),
 	)
 }
 

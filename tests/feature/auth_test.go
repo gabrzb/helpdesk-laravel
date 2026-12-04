@@ -126,3 +126,10 @@ func TestAPITokenAuthenticatesRequests(t *testing.T) {
 	client.WithToken(token).GetJSON("/api/tickets").AssertOK().AssertJSONCount("", 1)
 	client.WithToken("invalido").GetJSON("/api/tickets").AssertUnauthorized()
 }
+
+func TestAgentsLandOnTheQueueAfterLogin(t *testing.T) {
+	client := tests.New(t)
+	agent := client.Create(factories.User.State(factories.Agent))
+
+	client.Post("/login", url.Values{"email": {agent.Email}, "password": {"password"}}).AssertRedirect("/agent")
+}
