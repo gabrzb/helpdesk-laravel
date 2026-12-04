@@ -12,4 +12,5 @@
 /app.exe~
 
 # Documentos de planejamento, fora do versionamento
-/docs/
+/docs/PLANO.md
+/docs/BOAS-PRATICAS.md

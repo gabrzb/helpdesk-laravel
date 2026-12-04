@@ -34,3 +34,7 @@ npm run check
 ## API
 
 `POST /api/tokens` com e-mail e senha devolve um token Bearer. Com ele: `GET|POST /api/tickets`, `GET /api/tickets/{id}`, `POST /api/tickets/{id}/comments`, `/assignment`, `/closure` e `GET /api/attachments/{id}`.
+
+## Documentação
+
+Arquitetura, domínio, tempo real, API, operação e como o Laravel funciona com Go: veja [`docs/`](docs/README.md).
