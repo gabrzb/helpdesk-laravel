@@ -42,7 +42,7 @@ func TestEmptySubjectIsRejectedOnWebAndAPI(t *testing.T) {
 	client.ActingAs(&customer).Post("/tickets", url.Values{"subject": {""}, "body": {"x"}}).AssertInvalid("subject")
 	client.ActingAs(&customer).PostJSON("/api/tickets", map[string]string{"subject": "", "body": "x"}).
 		AssertUnprocessable().
-		AssertJSONPath("errors.subject.0", "The subject field is required.")
+		AssertJSONPath("errors.subject.0", "Escreva um assunto para o chamado.")
 
 	client.AssertDatabaseCount("tickets", 0)
 }

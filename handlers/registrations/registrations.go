@@ -20,9 +20,22 @@ type SignUp struct {
 
 func (f *SignUp) Rules() validation.Rules {
 	return validation.For(f,
-		rule.Field(&f.Name, rule.Required, rule.Max(255)),
-		rule.Field(&f.Email, rule.Required, rule.Email, rule.Max(255), model.Unique[models.User]()),
-		rule.Field(&f.Password, rule.Required, rule.Password, hash.Password, rule.Confirmed),
+		rule.Field(&f.Name,
+			rule.Required.Message("Informe seu nome."),
+			rule.Max(255).Message("O nome pode ter no máximo :max caracteres."),
+		),
+		rule.Field(&f.Email,
+			rule.Required.Message("Informe seu e-mail."),
+			rule.Email.Message("Informe um e-mail válido."),
+			rule.Max(255).Message("O e-mail pode ter no máximo :max caracteres."),
+			model.Unique[models.User]().Message("Já existe uma conta com este e-mail."),
+		),
+		rule.Field(&f.Password,
+			rule.Required.Message("Crie uma senha."),
+			rule.Password.Message("A senha precisa ter pelo menos 8 caracteres."),
+			hash.Password,
+			rule.Confirmed.Message("As senhas não conferem."),
+		),
 	)
 }
 
