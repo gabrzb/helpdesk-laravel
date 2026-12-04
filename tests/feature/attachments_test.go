@@ -1,6 +1,8 @@
 package feature_test
 
 import (
+	"bytes"
+	"fmt"
 	"net/url"
 	"strconv"
 	"testing"
@@ -72,4 +74,20 @@ func TestOnlyPeopleWhoSeeTheTicketDownloadItsAttachments(t *testing.T) {
 	client.ActingAs(ticket.Customer).Get(path).AssertOK().AssertDownload("erro.png")
 	client.ActingAs(&agent).Get(path).AssertOK()
 	client.ActingAs(&stranger).Get("/storage/private/local/" + attachment.Path).AssertClientError()
+}
+
+func TestFiveFullSizeAttachmentsFitTheRequestLimit(t *testing.T) {
+	client := tests.New(t, laraveltest.FakeDisk("local"))
+	ticket := client.Create(factories.Ticket)
+
+	files := make([]webtest.File, 5)
+	for i := range files {
+		// Texto de verdade para passar na checagem de tipo; zeros não são detectados como TXT.
+		content := bytes.Repeat([]byte("linha de log\n"), models.AttachmentMaxKB*1024/13)
+		files[i] = webtest.File{Field: "attachments", Name: fmt.Sprintf("log-%d.txt", i), Content: content}
+	}
+
+	client.ActingAs(ticket.Customer).
+		Upload(ticketPath(ticket, "/comments"), url.Values{"body": {"logs"}}, files...).
+		AssertRedirect(ticketPath(ticket, ""))
 }
