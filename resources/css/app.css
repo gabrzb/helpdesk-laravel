@@ -1,14 +1,96 @@
 @import 'tailwindcss';
 
 @source '../js';
-
 @source not '../../storage';
 
-@source inline("flex items-center justify-between gap-1 rounded-md border border-gray-200 border-gray-300 border-gray-900 bg-gray-900 hover:bg-gray-50 px-3 py-1.5 text-sm text-white text-gray-400 text-gray-700");
+@font-face {
+    font-family: 'Atkinson Hyperlegible Next';
+    font-style: normal;
+    font-weight: 200 800;
+    font-display: swap;
+    src: url('../fonts/atkinson-hyperlegible-next-latin.woff2') format('woff2');
+    unicode-range:
+        U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F,
+        U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+    font-family: 'Atkinson Hyperlegible Next';
+    font-style: normal;
+    font-weight: 200 800;
+    font-display: swap;
+    src: url('../fonts/atkinson-hyperlegible-next-latin-ext.woff2') format('woff2');
+    unicode-range:
+        U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF,
+        U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+    font-family: 'Atkinson Hyperlegible Mono';
+    font-style: normal;
+    font-weight: 200 800;
+    font-display: swap;
+    src: url('../fonts/atkinson-hyperlegible-mono-latin.woff2') format('woff2');
+    unicode-range:
+        U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F,
+        U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
 
 @theme {
-    --font-sans:
-        'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
-    --font-serif: 'Instrument Serif', ui-serif, Georgia, serif;
+    --font-sans: 'Atkinson Hyperlegible Next', ui-sans-serif, system-ui, sans-serif;
+    --font-mono: 'Atkinson Hyperlegible Mono', ui-monospace, monospace;
+
+    /* Papel hospitalar e jaleco cirúrgico */
+    --color-ground: #f2f6f4;
+    --color-panel: #ffffff;
+    --color-rule: #d5dfdb;
+    --color-rule-strong: #b7c6c1;
+    --color-ink: #13201e;
+    --color-ink-soft: #46584f;
+    --color-scrub: #0e4d47;
+    --color-scrub-deep: #0a3934;
+    --color-scrub-tint: #e3efec;
+    --color-scrub-ink: #d8ece8;
+
+    /* Pulseiras (escala de Manchester) */
+    --color-band-red: #fbd7d1;
+    --color-band-red-fill: #f4a597;
+    --color-band-red-ink: #7a1a0e;
+    --color-band-orange: #fde2c6;
+    --color-band-orange-fill: #f7b77a;
+    --color-band-orange-ink: #6e3504;
+    --color-band-yellow: #fbf1b3;
+    --color-band-yellow-fill: #efd762;
+    --color-band-yellow-ink: #574400;
+    --color-band-blue: #d6e7f9;
+    --color-band-blue-fill: #a7cbef;
+    --color-band-blue-ink: #133f6e;
+    --color-band-gray: #e4e9e7;
+    --color-band-gray-fill: #e4e9e7;
+    --color-band-gray-ink: #45514f;
+
+    --color-danger: #b4261a;
+}
+
+@layer base {
+    html {
+        @apply bg-ground text-ink antialiased;
+        font-feature-settings: 'tnum' 1;
+    }
+    ::selection {
+        background: var(--color-scrub);
+        color: #fff;
+    }
+    :focus-visible {
+        outline: 2px solid var(--color-scrub);
+        outline-offset: 2px;
+    }
+    a {
+        text-underline-offset: 0.2em;
+    }
+    textarea,
+    input {
+        caret-color: var(--color-scrub);
+    }
+    * {
+        scrollbar-color: var(--color-rule-strong) transparent;
+    }
 }
