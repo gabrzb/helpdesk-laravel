@@ -1,0 +1,88 @@
+# Stack completa a partir da imagem. Para desenvolver, use compose.dev.yaml + `laravel dev`.
+# APP_KEY e REVERB_APP_SECRET vêm do .env (o compose lê o arquivo para interpolar);
+# em produção, gere uma chave própria com `docker compose run --rm app key:generate --show`.
+name: helpdesk-stack
+
+x-app: &app
+    image: helpdesk:local
+    build: .
+    restart: unless-stopped
+    environment:
+        APP_NAME: Helpdesk
+        APP_KEY: ${APP_KEY:?defina APP_KEY no .env}
+        APP_URL: http://localhost:8000
+        DATABASE_URL: postgres://helpdesk:helpdesk@db:5432/helpdesk?sslmode=disable
+        SESSION_DRIVER: database
+        CACHE_STORE: database
+        QUEUE_CONNECTION: database
+        MAIL_MAILER: smtp
+        MAIL_HOST: mailpit
+        MAIL_PORT: '1025'
+        MAIL_FROM_ADDRESS: helpdesk@example.com
+        BROADCAST_CONNECTION: reverb
+        REVERB_APP_ID: helpdesk
+        REVERB_APP_KEY: helpdesk-key
+        REVERB_APP_SECRET: ${REVERB_APP_SECRET:?defina REVERB_APP_SECRET no .env}
+        REVERB_HOST: reverb
+        REVERB_PORT: '8080'
+        REVERB_SCHEME: http
+    volumes:
+        - storage:/app/storage
+
+services:
+    db:
+        image: postgres:17.6-alpine
+        restart: unless-stopped
+        environment:
+            POSTGRES_USER: helpdesk
+            POSTGRES_PASSWORD: helpdesk
+            POSTGRES_DB: helpdesk
+        volumes: [db-data:/var/lib/postgresql/data]
+        healthcheck:
+            test: ['CMD-SHELL', 'pg_isready -U helpdesk']
+            interval: 2s
+            retries: 30
+
+    mailpit:
+        image: axllent/mailpit:v1.27
+        restart: unless-stopped
+        ports: ['8025:8025']
+
+    # Passo único por deploy; o app só sobe depois que ele termina bem.
+    migrate:
+        <<: *app
+        restart: 'no'
+        command: ['migrate', '--force']
+        healthcheck:
+            disable: true
+        depends_on:
+            db: { condition: service_healthy }
+
+    app:
+        <<: *app
+        command: ['serve']
+        ports: ['8000:8000']
+        depends_on:
+            migrate: { condition: service_completed_successfully }
+            reverb: { condition: service_started }
+
+    worker:
+        <<: *app
+        command: ['queue:work']
+        healthcheck:
+            disable: true
+        depends_on:
+            app: { condition: service_healthy }
+
+    reverb:
+        <<: *app
+        command: ['reverb:start', '--host=0.0.0.0', '--port=8080']
+        ports: ['8080:8080']
+        healthcheck:
+            disable: true
+        depends_on:
+            db: { condition: service_healthy }
+
+volumes:
+    db-data:
+    storage:

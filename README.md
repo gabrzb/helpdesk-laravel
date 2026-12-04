@@ -1,34 +1,36 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Helpdesk
 
-## About Laravel
+Mini helpdesk de TI em tempo real: o funcionário abre chamados, a TI responde, e um chamado sem resposta em 24 h é escalado sozinho. Feito com Laravel for Go, Inertia + React + TypeScript, Tailwind, Postgres, Reverb e workflows duráveis.
 
-Laravel for Go is a full-stack web framework built for ambitious applications. We believe building software should be a productive, rewarding experience from day one. Laravel gives you everything you need out of the box by handling the foundational pieces of modern web development, such as:
+## Rodar tudo com Docker
 
-- [Simple, fast routing engine](https://laravel.com/go/docs/routing).
-- Expressive [request validation](https://laravel.com/go/docs/validation).
-- Multiple back-ends for [session](https://laravel.com/go/docs/session) and [cache](https://laravel.com/go/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/go/docs/models).
-- Database agnostic [schema migrations](https://laravel.com/go/docs/migrations).
-- [Robust background job processing](https://laravel.com/go/docs/queues).
-- [Concurrent task management](https://laravel.com/go/docs/tasks).
-- [Durable, fault-tolerant workflows](https://laravel.com/go/docs/workflows).
-- [Real-time event broadcasting](https://laravel.com/go/docs/broadcasting).
-- Modern full-stack frontend integration with [Inertia](https://laravel.com/go/docs/inertia).
+```sh
+cp .env.example .env            # defina APP_KEY e REVERB_APP_SECRET
+docker compose up -d --build    # migrate roda antes do app
+docker compose run --rm migrate db:seed --force   # dados de demonstração (opcional)
+```
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- App: http://localhost:8000 (`agent@example.com` / `customer@example.com`, senha `password`)
+- E-mails: http://localhost:8025 (Mailpit)
 
-## Learning Laravel
+Serviços: `app` (`./app serve`), `worker` (`./app queue:work`), `reverb` (`./app reverb:start`), `migrate` (uma vez por subida), `db` e `mailpit`. Os anexos ficam no volume `storage`.
 
-Laravel for Go has extensive and thorough [documentation](https://laravel.com/go/docs), making it a breeze to get started with the framework. If you're new to Laravel for Go, start with the [installation guide](https://laravel.com/go/docs/installation).
+## Desenvolver
 
-## Code of Conduct
+```sh
+docker compose -f compose.dev.yaml up -d   # só Postgres e Mailpit
+laravel migrate --seed
+laravel dev                                # servidor, worker e Vite
+laravel reverb:start                       # em outro terminal
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Testes
 
-## Security Vulnerabilities
+```sh
+npm run build && go test ./...   # as páginas Inertia precisam estar no manifest
+npm run check
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## API
 
-## License
-
-Laravel for Go is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+`POST /api/tokens` com e-mail e senha devolve um token Bearer. Com ele: `GET|POST /api/tickets`, `GET /api/tickets/{id}`, `POST /api/tickets/{id}/comments`, `/assignment`, `/closure` e `GET /api/attachments/{id}`.
