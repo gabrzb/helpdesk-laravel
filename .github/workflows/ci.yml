@@ -1,44 +1,44 @@
 name: CI
 
 on:
-  push:
-    branches: [main]
-  pull_request:
+    push:
+        branches: [main]
+    pull_request:
 
 jobs:
-  test:
-    runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: postgres:17.6-alpine
+    test:
+        runs-on: ubuntu-latest
+        services:
+            postgres:
+                image: postgres:17.6-alpine
+                env:
+                    POSTGRES_USER: postgres
+                    POSTGRES_PASSWORD: postgres
+                    POSTGRES_DB: helpdesk
+                ports: ['5432:5432']
+                options: >-
+                    --health-cmd "pg_isready -U postgres" --health-interval 2s --health-retries 30
         env:
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: helpdesk
-        ports: ['5432:5432']
-        options: >-
-          --health-cmd "pg_isready -U postgres" --health-interval 2s --health-retries 30
-    env:
-      DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/helpdesk?sslmode=disable
-      APP_KEY: base64:ux+zvpDU+DYlqvFX0CsN9Mtf2Pk0S32DAm1U/Ki3VOk=  # só para os testes de CI
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
-        with:
-          node-version: 24
-          cache: npm
-      - uses: actions/setup-go@v6
-        with:
-          go-version-file: go.mod
-      - run: npm ci
-      - run: npm run check
-      # As páginas Inertia precisam estar no manifest antes dos testes Go.
-      - run: npm run build
-      - run: go vet ./...
-      - run: go test ./...
+            DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/helpdesk?sslmode=disable
+            APP_KEY: base64:ux+zvpDU+DYlqvFX0CsN9Mtf2Pk0S32DAm1U/Ki3VOk= # só para os testes de CI
+        steps:
+            - uses: actions/checkout@v5
+            - uses: actions/setup-node@v5
+              with:
+                  node-version: 24
+                  cache: npm
+            - uses: actions/setup-go@v6
+              with:
+                  go-version-file: go.mod
+            - run: npm ci
+            - run: npm run check
+            # As páginas Inertia precisam estar no manifest antes dos testes Go.
+            - run: npm run build
+            - run: go vet ./...
+            - run: go test ./...
 
-  docker:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v5
-      - run: docker build -t helpdesk:ci .
+    docker:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v5
+            - run: docker build -t helpdesk:ci .

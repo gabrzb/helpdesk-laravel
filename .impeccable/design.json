@@ -1,119 +1,113 @@
 {
-  "schemaVersion": 2,
-  "generatedAt": "2026-12-04T00:25:27.141897+00:00",
-  "title": "Design System: Helpdesk",
-  "extensions": {
-    "colorMeta": {
-      "scrub": {
-        "role": "primary",
-        "displayName": "Jaleco"
-      },
-      "ground": {
-        "role": "neutral",
-        "displayName": "Papel hospitalar"
-      },
-      "band-red": {
-        "role": "status",
-        "displayName": "Pulseira vermelha (escalado)"
-      },
-      "band-orange": {
-        "role": "status",
-        "displayName": "Pulseira laranja (>12 h)"
-      },
-      "band-yellow": {
-        "role": "status",
-        "displayName": "Pulseira amarela (na fila)"
-      },
-      "band-blue": {
-        "role": "status",
-        "displayName": "Pulseira azul (vez do funcionário)"
-      },
-      "band-gray": {
-        "role": "status",
-        "displayName": "Pulseira cinza (fechado)"
-      }
+    "schemaVersion": 2,
+    "generatedAt": "2026-12-04T00:25:27.141897+00:00",
+    "title": "Design System: Helpdesk",
+    "extensions": {
+        "colorMeta": {
+            "scrub": {
+                "role": "primary",
+                "displayName": "Jaleco"
+            },
+            "ground": {
+                "role": "neutral",
+                "displayName": "Papel hospitalar"
+            },
+            "band-red": {
+                "role": "status",
+                "displayName": "Pulseira vermelha (escalado)"
+            },
+            "band-orange": {
+                "role": "status",
+                "displayName": "Pulseira laranja (>12 h)"
+            },
+            "band-yellow": {
+                "role": "status",
+                "displayName": "Pulseira amarela (na fila)"
+            },
+            "band-blue": {
+                "role": "status",
+                "displayName": "Pulseira azul (vez do funcionário)"
+            },
+            "band-gray": {
+                "role": "status",
+                "displayName": "Pulseira cinza (fechado)"
+            }
+        },
+        "typographyMeta": {
+            "data": {
+                "displayName": "Dado",
+                "purpose": "Protocolo, carimbos e timers."
+            }
+        },
+        "shadows": [],
+        "motion": [
+            {
+                "name": "color",
+                "value": "150ms ease",
+                "purpose": "Transições de hover/foco."
+            }
+        ],
+        "breakpoints": [
+            {
+                "name": "sm",
+                "value": "640px"
+            },
+            {
+                "name": "lg",
+                "value": "1024px"
+            }
+        ]
     },
-    "typographyMeta": {
-      "data": {
-        "displayName": "Dado",
-        "purpose": "Protocolo, carimbos e timers."
-      }
-    },
-    "shadows": [],
-    "motion": [
-      {
-        "name": "color",
-        "value": "150ms ease",
-        "purpose": "Transições de hover/foco."
-      }
+    "components": [
+        {
+            "name": "Primary Button",
+            "kind": "button",
+            "refersTo": "button-primary",
+            "description": "Ação principal da tela.",
+            "html": "<button class=\"ds-btn-primary\">Enviar resposta</button>",
+            "css": ".ds-btn-primary{background:#0e4d47;color:#fff;border:0;border-radius:6px;padding:10px 16px;font:700 14px 'Atkinson Hyperlegible Next',system-ui,sans-serif;transition:background .15s}.ds-btn-primary:hover{background:#0a3934}.ds-btn-primary:focus-visible{outline:2px solid #0e4d47;outline-offset:2px}"
+        },
+        {
+            "name": "Secondary Button",
+            "kind": "button",
+            "refersTo": "button-secondary",
+            "description": "Ações de apoio, inclusive fechar.",
+            "html": "<button class=\"ds-btn-secondary\">Fechar chamado</button>",
+            "css": ".ds-btn-secondary{background:#fff;color:#13201e;border:1px solid #b7c6c1;border-radius:6px;padding:10px 16px;font:700 14px 'Atkinson Hyperlegible Next',system-ui,sans-serif}.ds-btn-secondary:hover{border-color:#0e4d47;color:#0e4d47}.ds-btn-secondary:focus-visible{outline:2px solid #0e4d47;outline-offset:2px}"
+        },
+        {
+            "name": "Wristband",
+            "kind": "chip",
+            "refersTo": "wristband-escalated",
+            "description": "Status de triagem com preenchimento do prazo de 24 h.",
+            "html": "<span class=\"ds-band\" style=\"--fill:62%\"><i></i>Na fila da TI<b>15 h</b></span>",
+            "css": ".ds-band{display:inline-flex;align-items:center;gap:8px;padding:3px 10px;border-radius:9999px;border:1px solid #efd762;color:#6e3504;font:700 12px 'Atkinson Hyperlegible Next',sans-serif;background:linear-gradient(90deg,#f7b77a var(--fill),#fde2c6 var(--fill))}.ds-band i{width:6px;height:6px;border-radius:50%;background:currentColor}.ds-band b{font:400 12px 'Atkinson Hyperlegible Mono',monospace}"
+        },
+        {
+            "name": "Text Field",
+            "kind": "input",
+            "refersTo": null,
+            "description": "Campo de formulário.",
+            "html": "<input class=\"ds-input\" placeholder=\"Assunto\">",
+            "css": ".ds-input{border:1px solid #b7c6c1;border-radius:6px;padding:9px 12px;font:14px 'Atkinson Hyperlegible Next',sans-serif;background:#fff;color:#13201e}.ds-input:focus-visible{outline:2px solid #0e4d47;outline-offset:1px}"
+        }
     ],
-    "breakpoints": [
-      {
-        "name": "sm",
-        "value": "640px"
-      },
-      {
-        "name": "lg",
-        "value": "1024px"
-      }
-    ]
-  },
-  "components": [
-    {
-      "name": "Primary Button",
-      "kind": "button",
-      "refersTo": "button-primary",
-      "description": "Ação principal da tela.",
-      "html": "<button class=\"ds-btn-primary\">Enviar resposta</button>",
-      "css": ".ds-btn-primary{background:#0e4d47;color:#fff;border:0;border-radius:6px;padding:10px 16px;font:700 14px 'Atkinson Hyperlegible Next',system-ui,sans-serif;transition:background .15s}.ds-btn-primary:hover{background:#0a3934}.ds-btn-primary:focus-visible{outline:2px solid #0e4d47;outline-offset:2px}"
-    },
-    {
-      "name": "Secondary Button",
-      "kind": "button",
-      "refersTo": "button-secondary",
-      "description": "Ações de apoio, inclusive fechar.",
-      "html": "<button class=\"ds-btn-secondary\">Fechar chamado</button>",
-      "css": ".ds-btn-secondary{background:#fff;color:#13201e;border:1px solid #b7c6c1;border-radius:6px;padding:10px 16px;font:700 14px 'Atkinson Hyperlegible Next',system-ui,sans-serif}.ds-btn-secondary:hover{border-color:#0e4d47;color:#0e4d47}.ds-btn-secondary:focus-visible{outline:2px solid #0e4d47;outline-offset:2px}"
-    },
-    {
-      "name": "Wristband",
-      "kind": "chip",
-      "refersTo": "wristband-escalated",
-      "description": "Status de triagem com preenchimento do prazo de 24 h.",
-      "html": "<span class=\"ds-band\" style=\"--fill:62%\"><i></i>Na fila da TI<b>15 h</b></span>",
-      "css": ".ds-band{display:inline-flex;align-items:center;gap:8px;padding:3px 10px;border-radius:9999px;border:1px solid #efd762;color:#6e3504;font:700 12px 'Atkinson Hyperlegible Next',sans-serif;background:linear-gradient(90deg,#f7b77a var(--fill),#fde2c6 var(--fill))}.ds-band i{width:6px;height:6px;border-radius:50%;background:currentColor}.ds-band b{font:400 12px 'Atkinson Hyperlegible Mono',monospace}"
-    },
-    {
-      "name": "Text Field",
-      "kind": "input",
-      "refersTo": null,
-      "description": "Campo de formulário.",
-      "html": "<input class=\"ds-input\" placeholder=\"Assunto\">",
-      "css": ".ds-input{border:1px solid #b7c6c1;border-radius:6px;padding:9px 12px;font:14px 'Atkinson Hyperlegible Next',sans-serif;background:#fff;color:#13201e}.ds-input:focus-visible{outline:2px solid #0e4d47;outline-offset:1px}"
+    "narrative": {
+        "northStar": "Pronto-socorro de chamados",
+        "overview": "Cada chamado veste uma pulseira de triagem: cor = de quem é a vez, preenchimento = quanto das 24 h já passou.",
+        "keyCharacteristics": [
+            "Plano, sem sombras",
+            "Cor reservada ao status",
+            "Atkinson Hyperlegible em texto e dados"
+        ],
+        "rules": [
+            {
+                "name": "A regra da pulseira",
+                "body": "Cores de pulseira só significam status.",
+                "section": "colors"
+            }
+        ],
+        "dos": ["Ordenar por cor e depois por espera", "Rótulo sempre junto da cor"],
+        "donts": ["Vermelho de pulseira em ação destrutiva", "Sombras ou gradientes decorativos"]
     }
-  ],
-  "narrative": {
-    "northStar": "Pronto-socorro de chamados",
-    "overview": "Cada chamado veste uma pulseira de triagem: cor = de quem é a vez, preenchimento = quanto das 24 h já passou.",
-    "keyCharacteristics": [
-      "Plano, sem sombras",
-      "Cor reservada ao status",
-      "Atkinson Hyperlegible em texto e dados"
-    ],
-    "rules": [
-      {
-        "name": "A regra da pulseira",
-        "body": "Cores de pulseira só significam status.",
-        "section": "colors"
-      }
-    ],
-    "dos": [
-      "Ordenar por cor e depois por espera",
-      "Rótulo sempre junto da cor"
-    ],
-    "donts": [
-      "Vermelho de pulseira em ação destrutiva",
-      "Sombras ou gradientes decorativos"
-    ]
-  }
 }
